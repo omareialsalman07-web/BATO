@@ -2,11 +2,13 @@
 
 #pragma once
 
+#include "Animation/AnimMontage.h"
 #include "Containers/Map.h"
 #include "CoreMinimal.h"
 #include "Engine/DataAsset.h"
 #include "UObject/NameTypes.h"
 #include "BATO/Weapons/WeaponType.h"
+#include "BATO/Weapons/SpecialWeaponType.h"
 #include "UObject/ObjectMacros.h"
 
 #include "WeaponData.generated.h"
@@ -47,6 +49,23 @@ struct FPlayerAnims
 	TObjectPtr<UBlendSpace> Strafe_Crouching;
 };
 
+USTRUCT(BlueprintType)
+struct FPlayerMontages
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<UAnimMontage> FireMontage = nullptr;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<UAnimMontage> ReloadMontage = nullptr;
+
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly)
+	TObjectPtr<UAnimMontage> EquipMontage = nullptr;
+};
+
+
+
 UCLASS()
 class BATO_API UWeaponData : public UDataAsset
 {
@@ -55,9 +74,18 @@ class BATO_API UWeaponData : public UDataAsset
 public:
 	UPROPERTY(EditAnywhere, Category = "Weapons")
 	TMap<EWeaponType, FName> GripPoints;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons")
+	TMap<ESpecialWeaponType, FPlayerMontages> Weapon_Montages;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|FPS")
 	TMap<EWeaponType, FPlayerAnims> FPS_Anims;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|TPS")
 	TMap<EWeaponType, FPlayerAnims> TPS_Anims;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|FPS")
+	TMap<EWeaponType, FPlayerMontages> FPS_Montages;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|TPS")
+	TMap<EWeaponType, FPlayerMontages> TPS_Montages;
 };
