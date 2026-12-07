@@ -29,6 +29,24 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	bool bAim;
 
+	UPROPERTY(BlueprintReadOnly)
+	float Speed;
+
+	UPROPERTY(BlueprintReadOnly)
+	float MovementOffsetYaw;
+
+	UPROPERTY(BlueprintReadOnly)
+	bool bIsMoving;
+
+	UPROPERTY(BlueprintReadOnly)
+	bool bSprint;
+
+	UPROPERTY(BlueprintReadOnly)
+	bool bInAir;
+
+	UPROPERTY(BlueprintReadOnly)
+	bool bCrouch;
+
 	class UCombatComponent* CombatCompenent;
 	const class AWeapon* CurrentWeapon;
 };

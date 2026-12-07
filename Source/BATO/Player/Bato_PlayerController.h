@@ -78,4 +78,8 @@ protected:
 
 	void Input_Cycle_Weapon_Pressed();
 	void Input_Reload_Weapon_Pressed();
+
+public:
+	UFUNCTION(BlueprintCallable)
+	bool GetIsSprinting() const;
 };

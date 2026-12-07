@@ -27,6 +27,7 @@ public:
 protected:
 	virtual void BeginPlay() override;
 	virtual void PossessedBy(AController *NewController) override;
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly)
 	TObjectPtr<UCombatComponent> CombatComponent;
@@ -50,6 +51,9 @@ protected:
 
 	UPROPERTY(BlueprintReadOnly)
 	FTransform FABRIK_SocketTransform;
+
+	UPROPERTY(Replicated, BlueprintReadOnly)
+	bool bInAir;
 public:
 	void Input_Fire_Weapon_Pressed();
 	void Input_Fire_Weapon_Released();

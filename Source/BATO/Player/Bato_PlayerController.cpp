@@ -218,3 +218,8 @@ void ABato_PlayerController::Input_Reload_Weapon_Pressed()
         ControlledBatoCharacter->Input_Reload_Weapon_Pressed();
     }
 }
+
+bool ABato_PlayerController::GetIsSprinting() const
+{
+    return bSprint;
+}

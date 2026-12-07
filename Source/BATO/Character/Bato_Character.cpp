@@ -20,6 +20,8 @@ ABato_Character::ABato_Character()
 {
 	PrimaryActorTick.bCanEverTick = true;
 
+	//bReplicates = true;
+
 	GetCharacterMovement()->MovementState.bCanCrouch = true;
 
 	SpringArm = CreateDefaultSubobject<USpringArmComponent>("SpringArm");
@@ -64,6 +66,12 @@ void ABato_Character::PossessedBy(AController *NewController)
 	if(IsValid(CombatComponent)) {
 		CombatComponent->SpawnInventory();
 	}
+}
+
+void ABato_Character::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const 
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+    
 }
 
 void ABato_Character::Tick(float DeltaTime)
