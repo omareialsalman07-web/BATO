@@ -1,21 +1,17 @@
 
 #include "CombatComponent.h"
+#include "Animation/AnimInstance.h"
+#include "Animation/AnimMontage.h"
+#include "BATO/Character/Bato_Character.h"
 #include "BATO/Componets/CombatComponent.h"
 #include "BATO/Weapons/Weapon.h"
-#include "CoreGlobals.h"
-#include "Engine/Engine.h"
 #include "BATO/Data/WeaponData.h"
-#include "Engine/EngineTypes.h"
-#include "Engine/World.h"
-#include "GameFramework/Actor.h"
-#include "GameFramework/Pawn.h"
+#include "Engine/Engine.h"
 #include "Logging/LogMacros.h"
 #include "Logging/LogVerbosity.h"
 #include "Templates/Casts.h"
-#include "Templates/SubclassOf.h"
 #include "UObject/Object.h"
 #include "Net/UnrealNetwork.h"
-#include "UObject/UObjectBaseUtility.h"
 
 UCombatComponent::UCombatComponent()
 {
@@ -58,10 +54,8 @@ void UCombatComponent::OnRep_CurrentWeapon(AWeapon* lastWeapon)
 
 void UCombatComponent::Initial_Fire_Weapon_Pressed()
 {
-	if(GEngine)
-	{
-		GEngine->AddOnScreenDebugMessage(-1, 0.5f, FColor::Black, "Fire Weapon Pressed", false);
-	}
+    LocalFire(true);
+	ServerFire();
 }
 
 void UCombatComponent::Initial_Fire_Weapon_Released()
@@ -169,3 +163,90 @@ void UCombatComponent::LocalAim(bool bPressed)
 	bAim = bPressed;
 }
 
+void UCombatComponent::LocalFire(bool bPressed)
+{
+	if (!IsValid(WeaponData) || !IsValid(CurrentWeapon))
+        return;
+
+    const auto* FPSMontageData =
+        WeaponData->FPS_Montages.Find(CurrentWeapon->GetWeaponType());
+
+    const auto* WeaponMontageData =
+        WeaponData->Weapon_Montages.Find(CurrentWeapon->GetSpecialWeaponType());
+
+    if (!FPSMontageData || !WeaponMontageData)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Faild to load FPS or Weapon Montages from local fire!"));
+        return;
+	}
+    UAnimMontage* FPS_FireAnimMontage = FPSMontageData->FireMontage;
+    UAnimMontage* WeaponFireAnimMontage = WeaponMontageData->FireMontage;
+
+    if (!IsValid(FPS_FireAnimMontage) ||
+        !IsValid(WeaponFireAnimMontage))
+        return;
+
+    ABato_Character* BatoCharacter = Cast<ABato_Character>(GetOwner());
+
+    if (!IsValid(BatoCharacter))
+        return;
+
+    USkeletalMeshComponent* FPSMesh = BatoCharacter->GetMesh1P();
+
+    if (!IsValid(FPSMesh))
+        return;
+
+    UAnimInstance* FPSAnimInstance = FPSMesh->GetAnimInstance();
+
+    if (!IsValid(FPSAnimInstance))
+        return;
+
+    FPSAnimInstance->Montage_Play(FPS_FireAnimMontage);
+}
+
+void UCombatComponent::ServerFire_Implementation()
+{
+	MulticastFire();
+}
+
+void UCombatComponent::MulticastFire_Implementation()
+{
+	if (!IsValid(WeaponData) || !IsValid(CurrentWeapon))
+        return;
+
+    const auto* TPS_MontageData =
+        WeaponData->TPS_Montages.Find(CurrentWeapon->GetWeaponType());
+
+    const auto* WeaponMontageData =
+        WeaponData->Weapon_Montages.Find(CurrentWeapon->GetSpecialWeaponType());
+
+    if (!TPS_MontageData || !WeaponMontageData)
+	{
+		UE_LOG(LogTemp, Warning, TEXT("Faild to load FPS or Weapon Montages from local fire!"));
+        return;
+	}
+
+    UAnimMontage* TPS_FireAnimMontage = TPS_MontageData->FireMontage;
+    UAnimMontage* WeaponFireAnimMontage = WeaponMontageData->FireMontage;
+
+    if (!IsValid(TPS_FireAnimMontage) ||
+        !IsValid(WeaponFireAnimMontage))
+        return;
+
+    ABato_Character* BatoCharacter = Cast<ABato_Character>(GetOwner());
+
+    if (!IsValid(BatoCharacter))
+        return;
+
+    USkeletalMeshComponent* TPSMesh = BatoCharacter->GetMesh3P();
+
+    if (!IsValid(TPSMesh))
+        return;
+
+    UAnimInstance* TPSAnimInstance = TPSMesh->GetAnimInstance();
+
+    if (!IsValid(TPSAnimInstance))
+        return;
+
+    TPSAnimInstance->Montage_Play(TPS_FireAnimMontage);
+}

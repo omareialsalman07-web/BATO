@@ -51,12 +51,32 @@ ABato_Character::ABato_Character()
 
 	CombatComponent = CreateDefaultSubobject<UCombatComponent>("CombatComponent");
 	CombatComponent->SetIsReplicated(true);
+
+	UE_LOG(LogTemp, Warning,
+    TEXT("Constructor | Character: %p | Component: %p"),
+    this,
+    CombatComponent.Get());
 }
 
 void ABato_Character::BeginPlay()
 {
-	Super::BeginPlay();
-	
+    Super::BeginPlay();
+
+    UE_LOG(LogTemp, Warning,
+        TEXT("Character: %p"), this);
+
+    UE_LOG(LogTemp, Warning,
+        TEXT("Component Member: %p"), CombatComponent.Get());
+
+    UCombatComponent* Found =
+        FindComponentByClass<UCombatComponent>();
+
+    UE_LOG(LogTemp, Warning,
+        TEXT("Found Component: %p"), Found);
+
+    UE_LOG(LogTemp, Warning,
+        TEXT("Components Count: %d"),
+        GetComponents().Num());
 }
 
 void ABato_Character::PossessedBy(AController *NewController)

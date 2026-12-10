@@ -1,6 +1,7 @@
 #pragma once
 
 #include "BATO/Weapons/WeaponType.h"
+#include "BATO/Weapons/SpecialWeaponType.h"
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
 
@@ -28,6 +29,9 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	EWeaponType WeaponType;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly)
+	ESpecialWeaponType SpecialWeaponType;
+
 	virtual void OnRep_Owner() override;
 
 	UPROPERTY(EditAnywhere, Category = "Weapon|Aim")
@@ -48,6 +52,7 @@ public:
 	void AttachToCharacter(AActor* Character) const;
 
 	EWeaponType GetWeaponType() const;
+	ESpecialWeaponType GetSpecialWeaponType() const;
 
 	UFUNCTION(BlueprintCallable)
 	FORCEINLINE float GetAimFOV() const { return AimFieldOfView; }

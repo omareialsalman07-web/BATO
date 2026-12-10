@@ -57,6 +57,14 @@ private:
 	void SelectItem(int inventoryItemIndex);
 
 	void LocalAim(bool bPressed);
+
+	void LocalFire(bool bPressed);
+
+	UFUNCTION(Server, Reliable)
+	void ServerFire();
+
+	UFUNCTION(NetMulticast, Reliable)
+	void MulticastFire();
 public:	
 	void Initial_Fire_Weapon_Pressed();
 	void Initial_Fire_Weapon_Released();

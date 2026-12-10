@@ -94,3 +94,8 @@ EWeaponType AWeapon::GetWeaponType() const
 {
 	return WeaponType;
 }
+
+ESpecialWeaponType AWeapon::GetSpecialWeaponType() const
+{
+	return SpecialWeaponType;
+}
