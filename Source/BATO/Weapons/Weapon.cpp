@@ -1,6 +1,7 @@
 
 #include "Weapon.h"
 
+#include "CollisionQueryParams.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "BATO/Interfaces/PlayerInterface.h"
 #include "CoreGlobals.h"
@@ -8,10 +9,14 @@
 #include "GameFramework/Pawn.h"
 #include "Logging/LogMacros.h"
 #include "Logging/LogVerbosity.h"
+#include "Math/MathFwd.h"
 #include "Templates/Casts.h"
 #include "UObject/Linker.h"
 #include "UObject/Object.h"
 #include "UObject/UObjectBaseUtility.h"
+#include "KismetTraceUtils.h"
+#include "Kismet/KismetMathLibrary.h"
+#include "BATO/BATO.h"
 
 AWeapon::AWeapon()
 {
@@ -35,6 +40,8 @@ AWeapon::AWeapon()
 	Mesh3P->SetHiddenInGame(true);
 
 	AimFieldOfView = 65.0f;
+	TraceDistance = 1000.0f;
+	TraceSphereRadius = 5.0f;
 }
 
 void AWeapon::BeginPlay()
@@ -68,6 +75,36 @@ void AWeapon::SetMeshVisibilities(APawn* OwningPawn) const
 	{
 		Mesh1P->SetHiddenInGame(true);
 		Mesh3P->SetHiddenInGame(false);
+	}
+}
+
+void AWeapon::Fire(FHitResult &OutHit)
+{
+	{
+
+		ABato_Character* BatoCharacter = Cast<ABato_Character>(Owner);
+		if(!IsValid(BatoCharacter)) return;
+
+		APlayerController* PC = Cast<APlayerController>(BatoCharacter->GetController());
+		if(!PC) return;
+
+		FVector EyesWorldLocation; FRotator EyesWorldRotation;
+		PC->GetActorEyesViewPoint(EyesWorldLocation, EyesWorldRotation);
+		const FVector EyesWorldDirection = UKismetMathLibrary::GetForwardVector(EyesWorldRotation);
+
+		FVector Start = EyesWorldLocation;
+		FVector End = Start + EyesWorldDirection * TraceDistance;
+
+		FCollisionQueryParams QueryParams;
+		QueryParams.bReturnPhysicalMaterial = true;
+		QueryParams.AddIgnoredActor(GetOwner());
+
+		bool bHit = GetWorld()->SweepSingleByChannel(OutHit, Start, End, FQuat::Identity, BATO_TraceChannels::ECC_WeaponTrace, FCollisionShape::MakeSphere(TraceSphereRadius),
+		QueryParams);
+
+		DrawDebugSphereTraceSingle(GetWorld(), Start, End, TraceSphereRadius,
+			EDrawDebugTrace::ForDuration, bHit, OutHit,
+			FColor::Green, FColor::Red, 5.f);
 	}
 }
 

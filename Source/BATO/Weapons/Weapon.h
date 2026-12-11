@@ -1,11 +1,16 @@
 #pragma once
 
+#include "BATO/Character/Bato_Character.h"
 #include "BATO/Weapons/WeaponType.h"
 #include "BATO/Weapons/SpecialWeaponType.h"
 #include "CoreMinimal.h"
+#include "Engine/HitResult.h"
 #include "GameFramework/Actor.h"
 
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+#include "Math/MathFwd.h"
+#include "Templates/Casts.h"
 #include "UObject/ObjectMacros.h"
 #include "UObject/ObjectPtr.h"
 #include "WeaponType.h"
@@ -36,6 +41,11 @@ protected:
 
 	UPROPERTY(EditAnywhere, Category = "Weapon|Aim")
 	float AimFieldOfView;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
+	float TraceDistance;
+	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
+	float TraceSphereRadius;
 private:
 	
 	UPROPERTY(VisibleAnywhere)
@@ -48,6 +58,8 @@ private:
 public:
 	const USkeletalMeshComponent* GetMesh1P() const { return Mesh1P; }
 	const USkeletalMeshComponent* GetMesh3P() const { return Mesh3P; }
+
+	virtual void Fire(FHitResult &OutHit);
 
 	void AttachToCharacter(AActor* Character) const;
 

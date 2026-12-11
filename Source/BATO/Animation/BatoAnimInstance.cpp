@@ -46,6 +46,7 @@ void UBatoAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
     bAim = CombatCompenent->GetIsAim();
 
     FVector Velocity = BatoCharacter->GetVelocity();
+    Velocity.Z = 0;
     Speed = Velocity.Length();
     bIsMoving = Speed > 0;
 

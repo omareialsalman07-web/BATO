@@ -201,6 +201,8 @@ void UCombatComponent::LocalFire(bool bPressed)
     if (!IsValid(FPSAnimInstance))
         return;
 
+	FHitResult OutHit;
+	CurrentWeapon->Fire(OutHit);
     FPSAnimInstance->Montage_Play(FPS_FireAnimMontage);
 }
 

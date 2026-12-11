@@ -8,6 +8,7 @@
 #include "EnhancedInputSubsystems.h"
 #include "Engine/LocalPlayer.h"
 #include "InputTriggers.h"
+#include "Logging/LogVerbosity.h"
 #include "Math/Color.h"
 #include "Math/MathFwd.h"
 #include "UObject/CoreNetTypes.h"
@@ -120,7 +121,6 @@ void ABato_PlayerController::Input_Crouch()
     else
     {
         ControlledCharacter->Crouch();
-
         ControlledCharacter->GetCharacterMovement()->MaxWalkSpeed = WalkSpeed; // To avoid sprinting on uncrouting (in case we crouch from sprint and we are not holding sprint key)
     }
 }
