@@ -6,6 +6,7 @@
 #include "BATO/Componets/CombatComponent.h"
 #include "BATO/Weapons/Weapon.h"
 #include "BATO/Data/WeaponData.h"
+#include "Chaos/ChaosEngineInterface.h"
 #include "Engine/Engine.h"
 #include "Logging/LogMacros.h"
 #include "Logging/LogVerbosity.h"
@@ -55,7 +56,6 @@ void UCombatComponent::OnRep_CurrentWeapon(AWeapon* lastWeapon)
 void UCombatComponent::Initial_Fire_Weapon_Pressed()
 {
     LocalFire(true);
-	ServerFire();
 }
 
 void UCombatComponent::Initial_Fire_Weapon_Released()
@@ -202,16 +202,20 @@ void UCombatComponent::LocalFire(bool bPressed)
         return;
 
 	FHitResult OutHit;
-	CurrentWeapon->Fire(OutHit);
+	CurrentWeapon->WeaponTrace(OutHit);
+	CurrentWeapon->Local_Fire(OutHit, true);
+	
     FPSAnimInstance->Montage_Play(FPS_FireAnimMontage);
+
+	ServerFire(OutHit);
 }
 
-void UCombatComponent::ServerFire_Implementation()
+void UCombatComponent::ServerFire_Implementation(const FHitResult& OutHit)
 {
-	MulticastFire();
+	MulticastFire(OutHit);
 }
 
-void UCombatComponent::MulticastFire_Implementation()
+void UCombatComponent::MulticastFire_Implementation(const FHitResult& OutHit)
 {
 	if (!IsValid(WeaponData) || !IsValid(CurrentWeapon))
         return;
@@ -249,6 +253,8 @@ void UCombatComponent::MulticastFire_Implementation()
 
     if (!IsValid(TPSAnimInstance))
         return;
+
+	CurrentWeapon->Local_Fire(OutHit, false);
 
     TPSAnimInstance->Montage_Play(TPS_FireAnimMontage);
 }

@@ -78,7 +78,7 @@ void AWeapon::SetMeshVisibilities(APawn* OwningPawn) const
 	}
 }
 
-void AWeapon::Fire(FHitResult &OutHit)
+void AWeapon::WeaponTrace(FHitResult &OutHit)
 {
 	{
 
@@ -99,13 +99,27 @@ void AWeapon::Fire(FHitResult &OutHit)
 		QueryParams.bReturnPhysicalMaterial = true;
 		QueryParams.AddIgnoredActor(GetOwner());
 
-		bool bHit = GetWorld()->SweepSingleByChannel(OutHit, Start, End, FQuat::Identity, BATO_TraceChannels::ECC_WeaponTrace, FCollisionShape::MakeSphere(TraceSphereRadius),
+		const bool bHit = GetWorld()->SweepSingleByChannel(OutHit, Start, End, FQuat::Identity, BATO_TraceChannels::ECC_WeaponTrace, FCollisionShape::MakeSphere(TraceSphereRadius),
 		QueryParams);
 
-		DrawDebugSphereTraceSingle(GetWorld(), Start, End, TraceSphereRadius,
+		/*DrawDebugSphereTraceSingle(GetWorld(), Start, End, TraceSphereRadius,
 			EDrawDebugTrace::ForDuration, bHit, OutHit,
-			FColor::Green, FColor::Red, 5.f);
+			FColor::Green, FColor::Red, 5.f);*/
+
+		if(!bHit)
+		{
+			OutHit.ImpactPoint = End;
+		}
 	}
+}
+
+void AWeapon::Local_Fire(const FHitResult& OutHit, bool bFirstPerson)
+{
+	// do some fire stuff... like play motage on the skeletal mesh of the weapon.
+
+	EPhysicalSurface ImpactSurfaceType = OutHit.PhysMaterial.IsValid(false) ? OutHit.PhysMaterial->SurfaceType.GetValue() : EPhysicalSurface::SurfaceType1;
+	
+	PlayFireEffects(OutHit.ImpactPoint, OutHit.ImpactNormal, ImpactSurfaceType, bFirstPerson);
 }
 
 void AWeapon::AttachToCharacter(AActor* Character) const

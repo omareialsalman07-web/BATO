@@ -3,6 +3,7 @@
 #include "BATO/Character/Bato_Character.h"
 #include "BATO/Weapons/WeaponType.h"
 #include "BATO/Weapons/SpecialWeaponType.h"
+#include "Chaos/ChaosEngineInterface.h"
 #include "CoreMinimal.h"
 #include "Engine/HitResult.h"
 #include "GameFramework/Actor.h"
@@ -46,20 +47,25 @@ protected:
 	float TraceDistance;
 	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
 	float TraceSphereRadius;
-private:
-	
-	UPROPERTY(VisibleAnywhere)
+
+	UFUNCTION(BlueprintImplementableEvent)
+	void PlayFireEffects(const FVector& Impactpoint, const FVector& ImpactNormal, EPhysicalSurface ImpactSurfaceType, bool bFirstPerson);
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TObjectPtr<USkeletalMeshComponent> Mesh1P;
 	
-	UPROPERTY(VisibleAnywhere)
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TObjectPtr<USkeletalMeshComponent> Mesh3P;
+private:
 
 	void SetMeshVisibilities(APawn* OwningPawn) const;
 public:
 	const USkeletalMeshComponent* GetMesh1P() const { return Mesh1P; }
 	const USkeletalMeshComponent* GetMesh3P() const { return Mesh3P; }
 
-	virtual void Fire(FHitResult &OutHit);
+	virtual void WeaponTrace(FHitResult &OutHit);
+
+	virtual void Local_Fire(const FHitResult& OutHit, bool bFirstPerson);
 
 	void AttachToCharacter(AActor* Character) const;
 

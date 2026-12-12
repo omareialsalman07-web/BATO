@@ -61,10 +61,10 @@ private:
 	void LocalFire(bool bPressed);
 
 	UFUNCTION(Server, Reliable)
-	void ServerFire();
+	void ServerFire(const FHitResult& OutHit);
 
 	UFUNCTION(NetMulticast, Reliable)
-	void MulticastFire();
+	void MulticastFire(const FHitResult& OutHit);
 public:	
 	void Initial_Fire_Weapon_Pressed();
 	void Initial_Fire_Weapon_Released();
