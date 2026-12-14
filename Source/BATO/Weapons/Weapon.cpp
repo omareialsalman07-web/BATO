@@ -1,10 +1,12 @@
 
 #include "Weapon.h"
 
+#include "Animation/AnimInstance.h"
 #include "CollisionQueryParams.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "BATO/Interfaces/PlayerInterface.h"
 #include "CoreGlobals.h"
+#include "Engine/Engine.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Pawn.h"
 #include "Logging/LogMacros.h"
@@ -17,6 +19,7 @@
 #include "KismetTraceUtils.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "BATO/BATO.h"
+#include "Kismet/GameplayStatics.h"
 
 AWeapon::AWeapon()
 {
@@ -42,6 +45,7 @@ AWeapon::AWeapon()
 	AimFieldOfView = 65.0f;
 	TraceDistance = 1000.0f;
 	TraceSphereRadius = 5.0f;
+	FireRate = 0.1f;
 }
 
 void AWeapon::BeginPlay()
@@ -115,11 +119,32 @@ void AWeapon::WeaponTrace(FHitResult &OutHit)
 
 void AWeapon::Local_Fire(const FHitResult& OutHit, bool bFirstPerson)
 {
-	// do some fire stuff... like play motage on the skeletal mesh of the weapon.
-
 	EPhysicalSurface ImpactSurfaceType = OutHit.PhysMaterial.IsValid(false) ? OutHit.PhysMaterial->SurfaceType.GetValue() : EPhysicalSurface::SurfaceType1;
 	
 	PlayFireEffects(OutHit.ImpactPoint, OutHit.ImpactNormal, ImpactSurfaceType, bFirstPerson);
+
+	UGameplayStatics::PlaySoundAtLocation(this, FireSound, GetActorLocation());
+
+	USkeletalMeshComponent* Mesh = bFirstPerson? Mesh1P : Mesh3P;
+	if(UAnimInstance* animInstance = Mesh->GetAnimInstance(); animInstance != nullptr)
+	{
+		if(!FireMontage)
+		{
+			if(GEngine)
+			{
+				GEngine->AddOnScreenDebugMessage(
+					-1,
+					3.0f,
+					FColor::Red, "Please insert fire montage to this weapon class"
+				);
+			}
+			return;
+		}
+
+		animInstance->Montage_Play(FireMontage);
+	}
+	
+
 }
 
 void AWeapon::AttachToCharacter(AActor* Character) const
@@ -144,9 +169,4 @@ void AWeapon::AttachToCharacter(AActor* Character) const
 EWeaponType AWeapon::GetWeaponType() const
 {
 	return WeaponType;
-}
-
-ESpecialWeaponType AWeapon::GetSpecialWeaponType() const
-{
-	return SpecialWeaponType;
 }

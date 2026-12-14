@@ -2,7 +2,6 @@
 
 #include "BATO/Character/Bato_Character.h"
 #include "BATO/Weapons/WeaponType.h"
-#include "BATO/Weapons/SpecialWeaponType.h"
 #include "Chaos/ChaosEngineInterface.h"
 #include "CoreMinimal.h"
 #include "Engine/HitResult.h"
@@ -20,6 +19,14 @@
 
 class USkeletalMeshComponent;
 
+UENUM(BlueprintType)
+enum class EFireType : uint8
+{
+	SemiAuto UMETA(DisplayName = "SemiAutomatic"),
+	Auto UMETA(DisplayName = "Automatic")
+};
+
+
 UCLASS()
 class BATO_API AWeapon : public AActor
 {
@@ -35,18 +42,21 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	EWeaponType WeaponType;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly)
-	ESpecialWeaponType SpecialWeaponType;
-
 	virtual void OnRep_Owner() override;
 
 	UPROPERTY(EditAnywhere, Category = "Weapon|Aim")
 	float AimFieldOfView;
 
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Fire")
+	EFireType FireType;
+
 	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
 	float TraceDistance;
 	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
 	float TraceSphereRadius;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
+	float FireRate;
 
 	UFUNCTION(BlueprintImplementableEvent)
 	void PlayFireEffects(const FVector& Impactpoint, const FVector& ImpactNormal, EPhysicalSurface ImpactSurfaceType, bool bFirstPerson);
@@ -56,6 +66,16 @@ protected:
 	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
 	TObjectPtr<USkeletalMeshComponent> Mesh3P;
+
+	UPROPERTY(EditAnywhere, Category = "Weapon|Sound")
+	TObjectPtr<USoundBase> FireSound;
+
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon|Montages")
+	TObjectPtr<UAnimMontage> FireMontage;
+	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon|Montages")
+	TObjectPtr<UAnimMontage> ReloadMontage;
 private:
 
 	void SetMeshVisibilities(APawn* OwningPawn) const;
@@ -69,9 +89,11 @@ public:
 
 	void AttachToCharacter(AActor* Character) const;
 
-	EWeaponType GetWeaponType() const;
-	ESpecialWeaponType GetSpecialWeaponType() const;
+	FORCEINLINE EWeaponType GetWeaponType() const;
+	FORCEINLINE EFireType GetFireType() const { return FireType; }
 
 	UFUNCTION(BlueprintCallable)
 	FORCEINLINE float GetAimFOV() const { return AimFieldOfView; }
+	FORCEINLINE float GetFireRate() const { return FireRate; }
+
 };

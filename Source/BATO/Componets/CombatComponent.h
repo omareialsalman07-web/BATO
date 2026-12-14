@@ -58,13 +58,16 @@ private:
 
 	void LocalAim(bool bPressed);
 
-	void LocalFire(bool bPressed);
+	void LocalFire();
 
 	UFUNCTION(Server, Reliable)
 	void ServerFire(const FHitResult& OutHit);
 
 	UFUNCTION(NetMulticast, Reliable)
 	void MulticastFire(const FHitResult& OutHit);
+
+	bool bFireButtonTriggred;
+	FTimerHandle InTimerHandle;
 public:	
 	void Initial_Fire_Weapon_Pressed();
 	void Initial_Fire_Weapon_Released();

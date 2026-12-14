@@ -8,7 +8,6 @@
 #include "Engine/DataAsset.h"
 #include "UObject/NameTypes.h"
 #include "BATO/Weapons/WeaponType.h"
-#include "BATO/Weapons/SpecialWeaponType.h"
 #include "UObject/ObjectMacros.h"
 
 #include "WeaponData.generated.h"
@@ -74,9 +73,6 @@ class BATO_API UWeaponData : public UDataAsset
 public:
 	UPROPERTY(EditAnywhere, Category = "Weapons")
 	TMap<EWeaponType, FName> GripPoints;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons")
-	TMap<ESpecialWeaponType, FPlayerMontages> Weapon_Montages;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|FPS")
 	TMap<EWeaponType, FPlayerAnims> FPS_Anims;
