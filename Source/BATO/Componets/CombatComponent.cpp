@@ -13,6 +13,7 @@
 #include "Logging/LogMacros.h"
 #include "Logging/LogVerbosity.h"
 #include "Templates/Casts.h"
+#include "UObject/Linker.h"
 #include "UObject/Object.h"
 #include "Net/UnrealNetwork.h"
 
@@ -181,12 +182,10 @@ void UCombatComponent::LocalFire()
         return;
 
     ABato_Character* BatoCharacter = Cast<ABato_Character>(GetOwner());
-
     if (!IsValid(BatoCharacter))
         return;
 
     USkeletalMeshComponent* FPSMesh = BatoCharacter->GetMesh1P();
-
     if (!IsValid(FPSMesh))
         return;
 
@@ -216,39 +215,46 @@ void UCombatComponent::ServerFire_Implementation(const FHitResult& OutHit)
 
 void UCombatComponent::MulticastFire_Implementation(const FHitResult& OutHit)
 {
-	if (!IsValid(WeaponData) || !IsValid(CurrentWeapon))
-        return;
+	APawn* OwningPawn = Cast<APawn>(GetOwner());
+	if(OwningPawn->IsLocallyControlled())
+	{
 
-    const auto* TPS_MontageData =
+	}
+	else
+	{
+		if (!IsValid(WeaponData) || !IsValid(CurrentWeapon))
+        	return;
+
+    	const auto* TPS_MontageData =
         WeaponData->TPS_Montages.Find(CurrentWeapon->GetWeaponType());
 
-    if (!TPS_MontageData)
-	{
-		UE_LOG(LogTemp, Warning, TEXT("Faild to load FPS or Weapon Montages from local fire!"));
-        return;
+    	if (!TPS_MontageData)
+		{
+			UE_LOG(LogTemp, Warning, TEXT("Faild to load FPS or Weapon Montages from local fire!"));
+    	    return;
+		}
+
+    	UAnimMontage* TPS_FireAnimMontage = TPS_MontageData->FireMontage;
+
+    	if (!IsValid(TPS_FireAnimMontage))
+   	     return;
+
+    	ABato_Character* BatoCharacter = Cast<ABato_Character>(GetOwner());
+
+    	if (!IsValid(BatoCharacter))
+        	return;
+
+    	USkeletalMeshComponent* TPSMesh = BatoCharacter->GetMesh3P();
+
+    	if (!IsValid(TPSMesh))
+       		return;
+
+		UAnimInstance* TPSAnimInstance = TPSMesh->GetAnimInstance();
+
+    	if (!IsValid(TPSAnimInstance))
+        	return;
+
+		CurrentWeapon->Local_Fire(OutHit, false);
+    	TPSAnimInstance->Montage_Play(TPS_FireAnimMontage);
 	}
-
-    UAnimMontage* TPS_FireAnimMontage = TPS_MontageData->FireMontage;
-
-    if (!IsValid(TPS_FireAnimMontage))
-        return;
-
-    ABato_Character* BatoCharacter = Cast<ABato_Character>(GetOwner());
-
-    if (!IsValid(BatoCharacter))
-        return;
-
-    USkeletalMeshComponent* TPSMesh = BatoCharacter->GetMesh3P();
-
-    if (!IsValid(TPSMesh))
-        return;
-
-    UAnimInstance* TPSAnimInstance = TPSMesh->GetAnimInstance();
-
-    if (!IsValid(TPSAnimInstance))
-        return;
-
-	CurrentWeapon->Local_Fire(OutHit, false);
-
-    TPSAnimInstance->Montage_Play(TPS_FireAnimMontage);
 }
