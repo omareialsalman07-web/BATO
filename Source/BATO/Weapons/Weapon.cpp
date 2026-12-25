@@ -79,10 +79,11 @@ void AWeapon::OnRep_Owner()
 	if(!OwningPawn || !OwningPawn->Implements<UPlayerInterface>()) return; // in case we drop the weapon (owner change to null) or the owner is not a player
 
 	IPlayerInterface* PlayerInterface = Cast<IPlayerInterface>(OwningPawn);
-	if(PlayerInterface->GetCombatComponent()->GetCurrentWeapon() == this)
+	if(PlayerInterface->GetCombatComponent()->GetCurrentWeapon() != this)
 	{	
-		AttachToOwningPawn();
+		SetHidden(true);
 	}
+	AttachToOwningPawn();
 }
 
 void AWeapon::SetMeshVisibilities(APawn* OwningPawn) const
