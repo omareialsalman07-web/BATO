@@ -219,7 +219,7 @@ void UCombatComponent::LocalFire_Finished()
 {
 	if(!IsValid(CurrentWeapon)) return;
 
-	if(!bFireButtonTriggred || CurrentWeapon->GetFireType() != EFireType::Auto || CurrentWeapon->GetCurrentAmmo() < 0) // else make auto firing
+	if(!bFireButtonTriggred || CurrentWeapon->GetFireType() != EFireType::Auto || CurrentWeapon->GetCurrentAmmo() <= 0) // else make auto firing
 		return;
 	
 	LocalFire();
