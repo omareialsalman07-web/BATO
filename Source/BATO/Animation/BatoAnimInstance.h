@@ -47,6 +47,6 @@ protected:
 	UPROPERTY(BlueprintReadOnly)
 	bool bCrouch;
 
-	class UCombatComponent* CombatCompenent;
+	const class UCombatComponent* CombatCompenent;
 	const class AWeapon* CurrentWeapon;
 };

@@ -6,6 +6,8 @@
 #include "CoreMinimal.h"
 #include "UObject/Interface.h"
 #include "BATO/Weapons/WeaponType.h"
+#include "BATO/Componets/CombatComponent.h"
+#include "UObject/ObjectMacros.h"
 
 #include "PlayerInterface.generated.h"
 
@@ -30,4 +32,6 @@ public:
 	virtual USkeletalMeshComponent* GetMesh1P() const = 0;
 	UFUNCTION()
 	virtual USkeletalMeshComponent* GetMesh3P() const = 0;
+	UFUNCTION()
+	virtual const UCombatComponent* GetCombatComponent() const = 0;
 };

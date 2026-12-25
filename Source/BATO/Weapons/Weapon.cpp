@@ -75,8 +75,14 @@ void AWeapon::OnRep_Owner()
 {
 	Super::OnRep_Owner();
 
-	//AttachToOwner();
-	/*UE_LOG(LogTemp, Warning, TEXT("Owner Rep | New Owner: %s"), *GetNameSafe(GetInstigator()));*/
+	APawn* OwningPawn = GetInstigator();
+	if(!OwningPawn || !OwningPawn->Implements<UPlayerInterface>()) return; // in case we drop the weapon (owner change to null) or the owner is not a player
+
+	IPlayerInterface* PlayerInterface = Cast<IPlayerInterface>(OwningPawn);
+	if(PlayerInterface->GetCombatComponent()->GetCurrentWeapon() == this)
+	{	
+		AttachToOwningPawn();
+	}
 }
 
 void AWeapon::SetMeshVisibilities(APawn* OwningPawn) const
@@ -160,14 +166,14 @@ void AWeapon::TakeBullet()
 	CurrentAmmo = FMath::Clamp(CurrentAmmo - 1, 0, MagAmmo);
 }
 
-void AWeapon::AttachToCharacter(AActor* Character) const
+void AWeapon::AttachToOwningPawn() const
 {
-	APawn* CharacterPawn = Cast<APawn>(Character);
-	if (!IsValid(CharacterPawn) || !CharacterPawn->Implements<UPlayerInterface>()) return;
+	APawn* OwningPawn = Cast<APawn>(GetOwner());
+	if (!IsValid(OwningPawn) || !OwningPawn->Implements<UPlayerInterface>()) return;
 	
-	SetMeshVisibilities(CharacterPawn);
+	SetMeshVisibilities(OwningPawn);
 	
-	IPlayerInterface* PlayerInterface = Cast<IPlayerInterface>(CharacterPawn);
+	IPlayerInterface* PlayerInterface = Cast<IPlayerInterface>(OwningPawn);
 	if(!PlayerInterface) return;
 
 	const FName AttachPoint = PlayerInterface->GetWeaponAttachedPoint(WeaponType);

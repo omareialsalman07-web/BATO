@@ -97,7 +97,7 @@ public:
 	virtual void Local_Fire(const FHitResult& OutHit, bool bFirstPerson);
 	void TakeBullet();
 
-	void AttachToCharacter(AActor* Character) const;
+	void AttachToOwningPawn() const;
 
 	FORCEINLINE EWeaponType GetWeaponType() const;
 	FORCEINLINE EFireType GetFireType() const { return FireType; }

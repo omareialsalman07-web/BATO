@@ -54,7 +54,10 @@ void UCombatComponent::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &Out
 void UCombatComponent::OnRep_CurrentWeapon(AWeapon* lastWeapon)
 {	
 	if(!IsValid(CurrentWeapon)) return;
-	CurrentWeapon->AttachToCharacter(GetOwner());
+
+	UE_LOG(LogTemp, Warning, TEXT("On Rep current weapon"));
+
+	CurrentWeapon->AttachToOwningPawn();
 }
 
 void UCombatComponent::Initial_Fire_Weapon_Pressed()
@@ -116,6 +119,16 @@ void UCombatComponent::SpawnInventory()
 	SelectItem(0);
 }
 
+void UCombatComponent::SelectItem(int inventoryItemIndex)
+{
+	inventoryItemIndex = inventoryItemIndex % 2; // to make from 0 to 1
+	if(Inventory.Num() > inventoryItemIndex)
+	{
+		CurrentWeapon = Inventory[inventoryItemIndex];
+		CurrentWeapon->AttachToOwningPawn();
+	}
+}
+
 void UCombatComponent::DestroyInventory()
 {
 	// TODO: Destroy the inventory once we have one.
@@ -150,16 +163,6 @@ AWeapon* UCombatComponent::SpawnWeapon(TSubclassOf<AWeapon> weaponToSpawn) const
 	SpawnInfo.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
 	
 	return GetWorld()->SpawnActor<AWeapon>(weaponToSpawn, SpawnInfo);
-}
-
-void UCombatComponent::SelectItem(int inventoryItemIndex)
-{
-	inventoryItemIndex = inventoryItemIndex % 1; // to make from 0 to 1
-	if(Inventory.Num() > inventoryItemIndex)
-	{
-		CurrentWeapon = Inventory[inventoryItemIndex];
-		CurrentWeapon->AttachToCharacter(GetOwner());
-	}
 }
 
 void UCombatComponent::Server_Aim_Implementation(bool bPressed)

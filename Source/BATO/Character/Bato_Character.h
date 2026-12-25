@@ -64,11 +64,12 @@ public:
 	void Input_Cycle_Weapon_Pressed();
 	void Input_Reload_Weapon_Pressed();
 
+	// ** Player Interface **
 	virtual FName GetWeaponAttachedPoint(const EWeaponType &WeaponType) override;
-	virtual USkeletalMeshComponent * GetMesh1P() const override;
-	virtual USkeletalMeshComponent * GetMesh3P() const override;
-
-	const TObjectPtr<UCombatComponent> GetCombatComponent() const;
+	virtual USkeletalMeshComponent* GetMesh1P() const override;
+	virtual USkeletalMeshComponent* GetMesh3P() const override;
+	const UCombatComponent* GetCombatComponent() const override;
+	// ** Player Interface **
 
 	UFUNCTION(BlueprintCallable)
 	float GetFixedAO_Pitch() const;
