@@ -16,6 +16,7 @@
 #include "UObject/Linker.h"
 #include "UObject/Object.h"
 #include "Net/UnrealNetwork.h"
+#include "UObject/UObjectBaseUtility.h"
 
 UCombatComponent::UCombatComponent()
 {
@@ -58,8 +59,15 @@ void UCombatComponent::OnRep_CurrentWeapon(AWeapon* lastWeapon)
 
 void UCombatComponent::Initial_Fire_Weapon_Pressed()
 {
-	bFireButtonTriggred = true;
-    LocalFire();
+	if(!IsValid(CurrentWeapon)) return;
+
+	if(CurrentWeapon->GetCurrentAmmo() > 0)
+	{
+		bFireButtonTriggred = true;
+    	LocalFire();
+	}
+	// else if (player has ammo) auto reload <TODO>
+	// else Dry fire
 }
 
 void UCombatComponent::Initial_Fire_Weapon_Released()
@@ -200,16 +208,23 @@ void UCombatComponent::LocalFire()
 	
     FPSAnimInstance->Montage_Play(FPS_FireAnimMontage);
 	ServerFire(OutHit);
+	
+	GetWorld()->GetTimerManager().SetTimer(InTimerHandle, this, &UCombatComponent::LocalFire_Finished, CurrentWeapon->GetFireRate());
+}
 
-	if(!bFireButtonTriggred || CurrentWeapon->GetFireType() != EFireType::Auto) // else make auto firing
+void UCombatComponent::LocalFire_Finished()
+{
+	if(!IsValid(CurrentWeapon)) return;
+
+	if(!bFireButtonTriggred || CurrentWeapon->GetFireType() != EFireType::Auto || CurrentWeapon->GetCurrentAmmo() < 0) // else make auto firing
 		return;
-
-	UE_LOG(LogTemp, Warning, TEXT("Here"));
-	GetWorld()->GetTimerManager().SetTimer(InTimerHandle, this, &UCombatComponent::LocalFire, CurrentWeapon->GetFireRate());
+	
+	LocalFire();
 }
 
 void UCombatComponent::ServerFire_Implementation(const FHitResult& OutHit)
 {
+	CurrentWeapon->TakeBullet();
 	MulticastFire(OutHit);
 }
 
@@ -218,7 +233,7 @@ void UCombatComponent::MulticastFire_Implementation(const FHitResult& OutHit)
 	APawn* OwningPawn = Cast<APawn>(GetOwner());
 	if(OwningPawn->IsLocallyControlled())
 	{
-
+		
 	}
 	else
 	{

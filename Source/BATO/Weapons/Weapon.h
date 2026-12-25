@@ -9,6 +9,7 @@
 
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/Platform.h"
 #include "Math/MathFwd.h"
 #include "Templates/Casts.h"
 #include "UObject/ObjectMacros.h"
@@ -39,46 +40,54 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
 
+	virtual void GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const override;
+
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	EWeaponType WeaponType;
 
 	virtual void OnRep_Owner() override;
 
-	UPROPERTY(EditAnywhere, Category = "Weapon|Aim")
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapon|Aim")
 	float AimFieldOfView;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapon|Fire")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bato|Weapon|Fire")
 	EFireType FireType;
 
-	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapon|Fire")
 	float TraceDistance;
-	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapon|Fire")
 	float TraceSphereRadius;
 
-	UPROPERTY(EditAnywhere, Category = "Weapon|Fire")
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapon|Fire")
 	float FireRate;
 
 	UFUNCTION(BlueprintImplementableEvent)
 	void PlayFireEffects(const FVector& Impactpoint, const FVector& ImpactNormal, EPhysicalSurface ImpactSurfaceType, bool bFirstPerson);
 
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Bato|Weapon")
 	TObjectPtr<USkeletalMeshComponent> Mesh1P;
 	
-	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Weapon")
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Bato|Weapon")
 	TObjectPtr<USkeletalMeshComponent> Mesh3P;
 
-	UPROPERTY(EditAnywhere, Category = "Weapon|Sound")
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapon|Sound")
 	TObjectPtr<USoundBase> FireSound;
 
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon|Montages")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Montages")
 	TObjectPtr<UAnimMontage> FireMontage;
 	
-	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Weapon|Montages")
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Montages")
 	TObjectPtr<UAnimMontage> ReloadMontage;
+
+	UPROPERTY(Replicated, EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Ammo")
+	int32 CurrentAmmo;
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Ammo")
+	int32 MagAmmo;
 private:
 
 	void SetMeshVisibilities(APawn* OwningPawn) const;
+	
 public:
 	const USkeletalMeshComponent* GetMesh1P() const { return Mesh1P; }
 	const USkeletalMeshComponent* GetMesh3P() const { return Mesh3P; }
@@ -86,6 +95,7 @@ public:
 	virtual void WeaponTrace(FHitResult &OutHit);
 
 	virtual void Local_Fire(const FHitResult& OutHit, bool bFirstPerson);
+	void TakeBullet();
 
 	void AttachToCharacter(AActor* Character) const;
 
@@ -95,5 +105,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	FORCEINLINE float GetAimFOV() const { return AimFieldOfView; }
 	FORCEINLINE float GetFireRate() const { return FireRate; }
+
+	FORCEINLINE int32 GetCurrentAmmo() const { return CurrentAmmo; }
 
 };

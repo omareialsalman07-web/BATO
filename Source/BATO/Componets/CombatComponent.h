@@ -47,7 +47,7 @@ protected:
 
 private:
 
-	UPROPERTY(EditAnywhere, Category = "Weapon")
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapon")
 	TArray<TSubclassOf<AWeapon>> DefaultWeapons;
 	AWeapon* SpawnWeapon(TSubclassOf<AWeapon> weaponToSpawn) const;
 
@@ -59,6 +59,7 @@ private:
 	void LocalAim(bool bPressed);
 
 	void LocalFire();
+	void LocalFire_Finished();
 
 	UFUNCTION(Server, Reliable)
 	void ServerFire(const FHitResult& OutHit);

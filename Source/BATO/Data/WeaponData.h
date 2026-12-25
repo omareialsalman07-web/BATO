@@ -71,17 +71,17 @@ class BATO_API UWeaponData : public UDataAsset
 	GENERATED_BODY()
 	
 public:
-	UPROPERTY(EditAnywhere, Category = "Weapons")
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapons")
 	TMap<EWeaponType, FName> GripPoints;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|FPS")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bato|Weapons|FPS")
 	TMap<EWeaponType, FPlayerAnims> FPS_Anims;
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|TPS")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bato|Weapons|TPS")
 	TMap<EWeaponType, FPlayerAnims> TPS_Anims;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|FPS")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bato|Weapons|FPS")
 	TMap<EWeaponType, FPlayerMontages> FPS_Montages;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Weapons|TPS")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Bato|Weapons|TPS")
 	TMap<EWeaponType, FPlayerMontages> TPS_Montages;
 };

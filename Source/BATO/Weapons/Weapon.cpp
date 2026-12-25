@@ -19,6 +19,7 @@
 #include "KismetTraceUtils.h"
 #include "Kismet/KismetMathLibrary.h"
 #include "BATO/BATO.h"
+#include "Net/UnrealNetwork.h"
 #include "Kismet/GameplayStatics.h"
 
 AWeapon::AWeapon()
@@ -46,6 +47,9 @@ AWeapon::AWeapon()
 	TraceDistance = 1000.0f;
 	TraceSphereRadius = 5.0f;
 	FireRate = 0.1f;
+
+	CurrentAmmo = 5;
+	MagAmmo = 10;
 }
 
 void AWeapon::BeginPlay()
@@ -58,6 +62,13 @@ void AWeapon::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
 
+}
+
+void AWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeProps) const 
+{
+	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
+
+	DOREPLIFETIME(AWeapon, CurrentAmmo);
 }
 
 void AWeapon::OnRep_Owner()
@@ -84,36 +95,33 @@ void AWeapon::SetMeshVisibilities(APawn* OwningPawn) const
 
 void AWeapon::WeaponTrace(FHitResult &OutHit)
 {
+	ABato_Character* BatoCharacter = Cast<ABato_Character>(Owner);
+	if(!IsValid(BatoCharacter)) return;
+
+	APlayerController* PC = Cast<APlayerController>(BatoCharacter->GetController());
+	if(!PC) return;
+
+	FVector EyesWorldLocation; FRotator EyesWorldRotation;
+	PC->GetActorEyesViewPoint(EyesWorldLocation, EyesWorldRotation);
+	const FVector EyesWorldDirection = UKismetMathLibrary::GetForwardVector(EyesWorldRotation);
+
+	FVector Start = EyesWorldLocation;
+	FVector End = Start + EyesWorldDirection * TraceDistance;
+
+	FCollisionQueryParams QueryParams;
+	QueryParams.bReturnPhysicalMaterial = true;
+	QueryParams.AddIgnoredActor(GetOwner());
+
+	const bool bHit = GetWorld()->SweepSingleByChannel(OutHit, Start, End, FQuat::Identity,BATO_TraceChannels::ECC_WeaponTrace, FCollisionShape::MakeSphere(TraceSphereRadius),
+	QueryParams);
+
+	/*DrawDebugSphereTraceSingle(GetWorld(), Start, End, TraceSphereRadius,
+		EDrawDebugTrace::ForDuration, bHit, OutHit,
+		FColor::Green, FColor::Red, 5.f);*/
+
+	if(!bHit)
 	{
-
-		ABato_Character* BatoCharacter = Cast<ABato_Character>(Owner);
-		if(!IsValid(BatoCharacter)) return;
-
-		APlayerController* PC = Cast<APlayerController>(BatoCharacter->GetController());
-		if(!PC) return;
-
-		FVector EyesWorldLocation; FRotator EyesWorldRotation;
-		PC->GetActorEyesViewPoint(EyesWorldLocation, EyesWorldRotation);
-		const FVector EyesWorldDirection = UKismetMathLibrary::GetForwardVector(EyesWorldRotation);
-
-		FVector Start = EyesWorldLocation;
-		FVector End = Start + EyesWorldDirection * TraceDistance;
-
-		FCollisionQueryParams QueryParams;
-		QueryParams.bReturnPhysicalMaterial = true;
-		QueryParams.AddIgnoredActor(GetOwner());
-
-		const bool bHit = GetWorld()->SweepSingleByChannel(OutHit, Start, End, FQuat::Identity, BATO_TraceChannels::ECC_WeaponTrace, FCollisionShape::MakeSphere(TraceSphereRadius),
-		QueryParams);
-
-		/*DrawDebugSphereTraceSingle(GetWorld(), Start, End, TraceSphereRadius,
-			EDrawDebugTrace::ForDuration, bHit, OutHit,
-			FColor::Green, FColor::Red, 5.f);*/
-
-		if(!bHit)
-		{
-			OutHit.ImpactPoint = End;
-		}
+		OutHit.ImpactPoint = End;
 	}
 }
 
@@ -126,25 +134,30 @@ void AWeapon::Local_Fire(const FHitResult& OutHit, bool bFirstPerson)
 	UGameplayStatics::PlaySoundAtLocation(this, FireSound, GetActorLocation());
 
 	USkeletalMeshComponent* Mesh = bFirstPerson? Mesh1P : Mesh3P;
-	if(UAnimInstance* animInstance = Mesh->GetAnimInstance(); animInstance != nullptr)
+	UAnimInstance* AnimInstance = Mesh->GetAnimInstance();
+	if(AnimInstance == nullptr)
+		return;
+
+	if(!FireMontage)
 	{
-		if(!FireMontage)
+		if(GEngine)
 		{
-			if(GEngine)
-			{
-				GEngine->AddOnScreenDebugMessage(
-					-1,
-					3.0f,
-					FColor::Red, "Please insert fire montage to this weapon class"
-				);
-			}
-			return;
+			GEngine->AddOnScreenDebugMessage(
+				-1,
+				3.0f,
+				FColor::Red, "Please insert fire montage to this weapon class"
+			);
 		}
-
-		animInstance->Montage_Play(FireMontage);
+		return;
 	}
-	
 
+	AnimInstance->Montage_Play(FireMontage);
+}
+
+void AWeapon::TakeBullet()
+{	
+	// this only called on from the server
+	CurrentAmmo = FMath::Clamp(CurrentAmmo - 1, 0, MagAmmo);
 }
 
 void AWeapon::AttachToCharacter(AActor* Character) const
