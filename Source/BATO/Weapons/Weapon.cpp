@@ -21,6 +21,8 @@
 #include "BATO/BATO.h"
 #include "Net/UnrealNetwork.h"
 #include "Kismet/GameplayStatics.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 
 AWeapon::AWeapon()
 {
@@ -49,7 +51,7 @@ AWeapon::AWeapon()
 	FireRate = 0.1f;
 
 	CurrentAmmo = 5;
-	MagAmmo = 10;
+	MagCapacity = 10;
 }
 
 void AWeapon::BeginPlay()
@@ -149,10 +151,12 @@ void AWeapon::Local_Fire(const FHitResult& OutHit, bool bFirstPerson)
 	{
 		if(GEngine)
 		{
-			GEngine->AddOnScreenDebugMessage(
+			GEngine->AddOnScreenDebugMessage
+			(
 				-1,
 				3.0f,
-				FColor::Red, "Please insert fire montage to this weapon class"
+				FColor::Red, 
+				"Please insert fire montage to this weapon class"
 			);
 		}
 		return;
@@ -164,7 +168,7 @@ void AWeapon::Local_Fire(const FHitResult& OutHit, bool bFirstPerson)
 void AWeapon::TakeBullet()
 {	
 	// this only called on from the server
-	CurrentAmmo = FMath::Clamp(CurrentAmmo - 1, 0, MagAmmo);
+	CurrentAmmo = FMath::Clamp(CurrentAmmo - 1, 0, MagCapacity);
 }
 
 void AWeapon::AttachToOwningPawn() const
@@ -189,4 +193,22 @@ void AWeapon::AttachToOwningPawn() const
 EWeaponType AWeapon::GetWeaponType() const
 {
 	return WeaponType;
+}
+
+UMaterialInstanceDynamic* AWeapon::GetReticleDynamicMaterialInstance()
+{
+	if(!IsValid(DynInst_Reticle))
+	{
+		DynInst_Reticle = UMaterialInstanceDynamic::Create(ReticleMaterial, this);
+	}
+	return DynInst_Reticle;
+}
+
+UMaterialInstanceDynamic* AWeapon::GetAmmoCounterDynamicMaterialInstance()
+{
+	if(!IsValid(DynInst_AmmoCounter))
+	{
+		DynInst_AmmoCounter = UMaterialInstanceDynamic::Create(AmmoCounterMaterial, this);
+	}
+	return DynInst_AmmoCounter;
 }

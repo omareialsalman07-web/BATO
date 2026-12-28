@@ -6,15 +6,19 @@
 #include "Containers/Array.h"
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "Delegates/DelegateCombinations.h"
 #include "UObject/Class.h"
 #include "UObject/ObjectMacros.h"
 #include "UObject/ObjectPtr.h"
 
 #include "CombatComponent.generated.h"
 
-
+class UMaterialInstanceDynamic;
 class UWeaponData;
 class AWeapon;
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FReticleChanged, UMaterialInstanceDynamic*, ReticleDynMatInst);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FAmmoCounterChanged, UMaterialInstanceDynamic*, AmmoCounterDynMatInst, int32, CurrentAmmo, int32, MaxAmmo);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class BATO_API UCombatComponent : public UActorComponent
@@ -26,6 +30,31 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly)
 	TObjectPtr<UWeaponData> WeaponData;
+	
+	void Initial_Fire_Weapon_Pressed();
+	void Initial_Fire_Weapon_Released();
+
+	void Initial_Aim_Weapon_Pressed();
+	void Initial_Aim_Weapon_Released();
+
+	void Initial_Cycle_Weapon_Pressed();
+	void Initial_Reload_Weapon_Pressed();
+
+	void SpawnInventory();
+	void DestroyInventory();
+
+	AWeapon* GetCurrentWeapon() const;
+	
+	UFUNCTION(BlueprintCallable)
+	bool HasCurrentWeapon() const;
+
+	bool GetIsAim() const;
+
+	UPROPERTY(BlueprintAssignable)
+	FReticleChanged OnReticleChanged;
+	
+	UPROPERTY(BlueprintAssignable)
+	FAmmoCounterChanged OnAmmoCounterChanged;
 	
 protected:
 	virtual void BeginPlay() override;
@@ -46,7 +75,6 @@ protected:
 	void Server_Aim(bool bPressed);
 
 private:
-
 	UPROPERTY(EditAnywhere, Category = "Bato|Weapon")
 	TArray<TSubclassOf<AWeapon>> DefaultWeapons;
 	AWeapon* SpawnWeapon(TSubclassOf<AWeapon> weaponToSpawn) const;
@@ -69,23 +97,6 @@ private:
 
 	bool bFireButtonTriggred;
 	FTimerHandle InTimerHandle;
-public:	
-	void Initial_Fire_Weapon_Pressed();
-	void Initial_Fire_Weapon_Released();
 
-	void Initial_Aim_Weapon_Pressed();
-	void Initial_Aim_Weapon_Released();
-
-	void Initial_Cycle_Weapon_Pressed();
-	void Initial_Reload_Weapon_Pressed();
-
-	void SpawnInventory();
-	void DestroyInventory();
-
-	const AWeapon* GetCurrentWeapon() const;
-	
-	UFUNCTION(BlueprintCallable)
-	bool HasCurrentWeapon() const;
-
-	bool GetIsAim() const;
+	void InitializeWeaponWidgets() const;
 };

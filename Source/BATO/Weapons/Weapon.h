@@ -19,6 +19,8 @@
 #include "Weapon.generated.h"
 
 class USkeletalMeshComponent;
+class UMaterialInstanceDynamic;
+class UMaterialInterface;
 
 UENUM(BlueprintType)
 enum class EFireType : uint8
@@ -35,6 +37,30 @@ class BATO_API AWeapon : public AActor
 	
 public:	
 	AWeapon();
+
+	const USkeletalMeshComponent* GetMesh1P() const { return Mesh1P; }
+	const USkeletalMeshComponent* GetMesh3P() const { return Mesh3P; }
+
+	virtual void WeaponTrace(FHitResult &OutHit);
+
+	virtual void Local_Fire(const FHitResult& OutHit, bool bFirstPerson);
+	void TakeBullet();
+
+	void AttachToOwningPawn() const;
+
+	FORCEINLINE EWeaponType GetWeaponType() const;
+	FORCEINLINE EFireType GetFireType() const { return FireType; }
+
+	UFUNCTION(BlueprintCallable)
+	FORCEINLINE float GetAimFOV() const { return AimFieldOfView; }
+	FORCEINLINE float GetFireRate() const { return FireRate; }
+
+	FORCEINLINE int32 GetCurrentAmmo() const { return CurrentAmmo; }
+	FORCEINLINE int32 GetMagCapacity() const { return MagCapacity; }
+
+	UMaterialInstanceDynamic* GetReticleDynamicMaterialInstance();
+	UMaterialInstanceDynamic* GetAmmoCounterDynamicMaterialInstance();
+
 
 protected:
 	virtual void BeginPlay() override;
@@ -83,29 +109,19 @@ protected:
 	UPROPERTY(Replicated, EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Ammo")
 	int32 CurrentAmmo;
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Ammo")
-	int32 MagAmmo;
+	int32 MagCapacity;
 private:
-
 	void SetMeshVisibilities(APawn* OwningPawn) const;
-	
-public:
-	const USkeletalMeshComponent* GetMesh1P() const { return Mesh1P; }
-	const USkeletalMeshComponent* GetMesh3P() const { return Mesh3P; }
 
-	virtual void WeaponTrace(FHitResult &OutHit);
+	UPROPERTY(EditDefaultsOnly, Category = "Bato|Weapn|UI")
+	TObjectPtr<UMaterialInterface> ReticleMaterial;
 
-	virtual void Local_Fire(const FHitResult& OutHit, bool bFirstPerson);
-	void TakeBullet();
+	UPROPERTY(EditDefaultsOnly, Category = "Bato|Weapn|UI")
+	TObjectPtr<UMaterialInterface> AmmoCounterMaterial;
 
-	void AttachToOwningPawn() const;
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> DynInst_Reticle;
 
-	FORCEINLINE EWeaponType GetWeaponType() const;
-	FORCEINLINE EFireType GetFireType() const { return FireType; }
-
-	UFUNCTION(BlueprintCallable)
-	FORCEINLINE float GetAimFOV() const { return AimFieldOfView; }
-	FORCEINLINE float GetFireRate() const { return FireRate; }
-
-	FORCEINLINE int32 GetCurrentAmmo() const { return CurrentAmmo; }
-
+	UPROPERTY()
+	TObjectPtr<UMaterialInstanceDynamic> DynInst_AmmoCounter;
 };

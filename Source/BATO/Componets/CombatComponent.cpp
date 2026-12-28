@@ -55,8 +55,7 @@ void UCombatComponent::OnRep_CurrentWeapon(AWeapon* lastWeapon)
 {	
 	if(!IsValid(CurrentWeapon)) return;
 
-	UE_LOG(LogTemp, Warning, TEXT("On Rep current weapon"));
-
+	InitializeWeaponWidgets();
 	CurrentWeapon->AttachToOwningPawn();
 }
 
@@ -126,6 +125,7 @@ void UCombatComponent::SelectItem(int inventoryItemIndex)
 	{
 		CurrentWeapon = Inventory[inventoryItemIndex];
 		CurrentWeapon->AttachToOwningPawn();
+		InitializeWeaponWidgets();
 	}
 }
 
@@ -134,7 +134,7 @@ void UCombatComponent::DestroyInventory()
 	// TODO: Destroy the inventory once we have one.
 }
 
-const AWeapon* UCombatComponent::GetCurrentWeapon() const
+AWeapon* UCombatComponent::GetCurrentWeapon() const
 {
 	return CurrentWeapon;
 }
@@ -223,6 +223,15 @@ void UCombatComponent::LocalFire_Finished()
 		return;
 	
 	LocalFire();
+}
+
+void UCombatComponent::InitializeWeaponWidgets() const
+{
+	if (IsValid(CurrentWeapon))
+	{
+		OnReticleChanged.Broadcast(CurrentWeapon->GetReticleDynamicMaterialInstance());
+		OnAmmoCounterChanged.Broadcast(CurrentWeapon->GetAmmoCounterDynamicMaterialInstance(), CurrentWeapon->GetCurrentAmmo(), CurrentWeapon->GetMagCapacity());
+	}
 }
 
 void UCombatComponent::ServerFire_Implementation(const FHitResult& OutHit)

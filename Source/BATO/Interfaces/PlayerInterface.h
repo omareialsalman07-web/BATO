@@ -33,5 +33,5 @@ public:
 	UFUNCTION()
 	virtual USkeletalMeshComponent* GetMesh3P() const = 0;
 	UFUNCTION()
-	virtual const UCombatComponent* GetCombatComponent() const = 0;
+	virtual UCombatComponent* GetCombatComponent() const = 0;
 };

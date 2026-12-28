@@ -169,7 +169,7 @@ USkeletalMeshComponent* ABato_Character::GetMesh3P() const {
 	return GetMesh();
 }
 
-const UCombatComponent* ABato_Character::GetCombatComponent() const 
+UCombatComponent* ABato_Character::GetCombatComponent() const 
 {
 	return CombatComponent;
 }

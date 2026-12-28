@@ -11,11 +11,16 @@
 class UInputAction;
 class UInputMappingContext;
 struct FInputActionValue;
+class UUserWidget;
 
 UCLASS()
 class BATO_API ABato_PlayerController : public APlayerController
 {
 	GENERATED_BODY()
+
+public:
+	UFUNCTION(BlueprintCallable)
+	bool GetIsSprinting() const;
 
 protected:
 	virtual void BeginPlay() override;
@@ -79,7 +84,13 @@ protected:
 	void Input_Cycle_Weapon_Pressed();
 	void Input_Reload_Weapon_Pressed();
 
-public:
-	UFUNCTION(BlueprintCallable)
-	bool GetIsSprinting() const;
+private:
+	void IncludeEnancedInputSystem();
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Bato|UI")
+	TSubclassOf<UUserWidget> ShooterOverlayClass;
+
+	UPROPERTY()
+	TObjectPtr<UUserWidget> ShooterOverlay;
+	void CreateShooterWidget();
 };

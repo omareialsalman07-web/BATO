@@ -16,19 +16,14 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "BATO/Character/Bato_Character.h"
 #include "Net/UnrealNetwork.h"
+#include "Blueprint/UserWidget.h"
 
 void ABato_PlayerController::BeginPlay()
 {
     Super::BeginPlay();
 
-    if(!IsValid(GetLocalPlayer())) return;
-
-    UEnhancedInputLocalPlayerSubsystem* Subsystem  = GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
-
-    if(IsValid(Subsystem))
-    {
-        Subsystem->AddMappingContext(BatoIMC, 0);
-    }
+    IncludeEnancedInputSystem();
+    CreateShooterWidget();
 }
 
 void ABato_PlayerController::SetupInputComponent()
@@ -216,6 +211,33 @@ void ABato_PlayerController::Input_Reload_Weapon_Pressed()
     if(ControlledBatoCharacter) 
     {
         ControlledBatoCharacter->Input_Reload_Weapon_Pressed();
+    }
+}
+
+void ABato_PlayerController::IncludeEnancedInputSystem()
+{
+    if(!IsValid(GetLocalPlayer())) return;
+
+    UEnhancedInputLocalPlayerSubsystem* Subsystem  = GetLocalPlayer()->GetSubsystem<UEnhancedInputLocalPlayerSubsystem>();
+    if(IsValid(Subsystem))
+    {
+        Subsystem->AddMappingContext(BatoIMC, 0);
+    }
+}
+
+void ABato_PlayerController::CreateShooterWidget()
+{
+    if (!IsLocalController())
+        return;
+
+    if (ShooterOverlayClass)
+    {
+        ShooterOverlay = CreateWidget<UUserWidget>(this, ShooterOverlayClass);
+
+        if (ShooterOverlay)
+        {
+            ShooterOverlay->AddToViewport();
+        }
     }
 }
 
