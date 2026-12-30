@@ -212,3 +212,8 @@ UMaterialInstanceDynamic* AWeapon::GetAmmoCounterDynamicMaterialInstance()
 	}
 	return DynInst_AmmoCounter;
 }
+
+FORCEINLINE const FReticleParams& AWeapon::GetReticleParams() const
+{
+	return ReticleParams;
+}

@@ -22,6 +22,7 @@ public:
 	UFUNCTION(BlueprintCallable)
 	bool GetIsSprinting() const;
 
+	FORCEINLINE float GetSprintSpeed() const;
 protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;

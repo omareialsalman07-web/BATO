@@ -245,3 +245,8 @@ bool ABato_PlayerController::GetIsSprinting() const
 {
     return bSprint;
 }
+
+FORCEINLINE float ABato_PlayerController::GetSprintSpeed() const
+{
+    return SprintSpeed;
+}

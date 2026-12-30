@@ -40,6 +40,7 @@ public:
 	virtual USkeletalMeshComponent* GetMesh1P() const override;
 	virtual USkeletalMeshComponent* GetMesh3P() const override;
 	virtual UCombatComponent* GetCombatComponent() const override;
+	virtual float GetMovementFactor() const override;
 	// ** Player Interface **
 
 	UFUNCTION(BlueprintCallable)

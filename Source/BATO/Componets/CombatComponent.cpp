@@ -173,6 +173,7 @@ void UCombatComponent::Server_Aim_Implementation(bool bPressed)
 void UCombatComponent::LocalAim(bool bPressed)
 {
 	bAim = bPressed;
+	OnAimingStatusChanged.Broadcast(bAim);
 }
 
 void UCombatComponent::LocalFire()
@@ -210,6 +211,8 @@ void UCombatComponent::LocalFire()
 	CurrentWeapon->Local_Fire(OutHit, true);
 	
     FPSAnimInstance->Montage_Play(FPS_FireAnimMontage);
+
+	OnRoundFired.Broadcast(CurrentWeapon->GetCurrentAmmo());
 	ServerFire(OutHit);
 	
 	GetWorld()->GetTimerManager().SetTimer(InTimerHandle, this, &UCombatComponent::LocalFire_Finished, CurrentWeapon->GetFireRate());
@@ -229,7 +232,7 @@ void UCombatComponent::InitializeWeaponWidgets() const
 {
 	if (IsValid(CurrentWeapon))
 	{
-		OnReticleChanged.Broadcast(CurrentWeapon->GetReticleDynamicMaterialInstance());
+		OnReticleChanged.Broadcast(CurrentWeapon->GetReticleDynamicMaterialInstance(), CurrentWeapon->GetReticleParams());
 		OnAmmoCounterChanged.Broadcast(CurrentWeapon->GetAmmoCounterDynamicMaterialInstance(), CurrentWeapon->GetCurrentAmmo(), CurrentWeapon->GetMagCapacity());
 	}
 }

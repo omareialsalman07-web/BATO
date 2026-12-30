@@ -6,7 +6,6 @@
 #include "CoreMinimal.h"
 #include "Engine/HitResult.h"
 #include "GameFramework/Actor.h"
-
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/Platform.h"
@@ -15,6 +14,7 @@
 #include "UObject/ObjectMacros.h"
 #include "UObject/ObjectPtr.h"
 #include "WeaponType.h"
+#include "BATO/BatoTypes/BatoTypes.h"
 
 #include "Weapon.generated.h"
 
@@ -60,8 +60,8 @@ public:
 
 	UMaterialInstanceDynamic* GetReticleDynamicMaterialInstance();
 	UMaterialInstanceDynamic* GetAmmoCounterDynamicMaterialInstance();
-
-
+	
+	FORCEINLINE const FReticleParams& GetReticleParams() const;
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
@@ -113,10 +113,10 @@ protected:
 private:
 	void SetMeshVisibilities(APawn* OwningPawn) const;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Bato|Weapn|UI")
+	UPROPERTY(EditDefaultsOnly, Category = "Bato|Weapon|UI")
 	TObjectPtr<UMaterialInterface> ReticleMaterial;
 
-	UPROPERTY(EditDefaultsOnly, Category = "Bato|Weapn|UI")
+	UPROPERTY(EditDefaultsOnly, Category = "Bato|Weapon|UI")
 	TObjectPtr<UMaterialInterface> AmmoCounterMaterial;
 
 	UPROPERTY()
@@ -124,4 +124,7 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UMaterialInstanceDynamic> DynInst_AmmoCounter;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Bato|Weapon|UI", meta=(AllowPrivateAccess = "true"))
+	FReticleParams ReticleParams;
 };

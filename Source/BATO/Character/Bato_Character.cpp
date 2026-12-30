@@ -3,17 +3,23 @@
 
 #include "Bato_Character.h"
 
+#include "BATO/Player/Bato_PlayerController.h"
 #include "Camera/CameraComponent.h"
 #include "Components/SceneComponent.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "Engine/EngineTypes.h"
+#include "GameFramework/PlayerController.h"
 #include "GameFramework/SpringArmComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 #include "BATO/Componets/CombatComponent.h"
 #include "BATO/Weapons/Weapon.h"
 #include "BATO/Data/WeaponData.h"
+#include "Math/MathFwd.h"
+#include "Math/UnrealMathUtility.h"
 #include "Net/UnrealNetwork.h"
+#include "Templates/Casts.h"
 #include "UObject/CoreNetTypes.h"
+#include "UObject/Object.h"
 
 
 ABato_Character::ABato_Character()
@@ -172,4 +178,18 @@ USkeletalMeshComponent* ABato_Character::GetMesh3P() const {
 UCombatComponent* ABato_Character::GetCombatComponent() const 
 {
 	return CombatComponent;
+}
+
+float ABato_Character::GetMovementFactor() const 
+{
+	if(GetCharacterMovement()->IsFalling()) return 1.0f;
+
+	FVector Velocity = GetVelocity();
+	Velocity.Z = 0;
+
+	ABato_PlayerController* BatoPlayerController = Cast<ABato_PlayerController>(GetController());
+	if(!IsValid(BatoPlayerController)) return 0.0f;
+
+
+	return FMath::Clamp((Velocity.Size() / BatoPlayerController->GetSprintSpeed()), 0.0f, 1.0f);
 }

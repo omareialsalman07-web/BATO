@@ -34,4 +34,7 @@ public:
 	virtual USkeletalMeshComponent* GetMesh3P() const = 0;
 	UFUNCTION()
 	virtual UCombatComponent* GetCombatComponent() const = 0;
+	UFUNCTION()
+	virtual float GetMovementFactor() const = 0;
+
 };
