@@ -115,10 +115,10 @@ void UCombatComponent::SpawnInventory()
 		Inventory.AddUnique(WeaponToSpawn);
 	}
 
-	SelectItem(0);
+	EquipItem(0);
 }
 
-void UCombatComponent::SelectItem(int inventoryItemIndex)
+void UCombatComponent::EquipItem(int inventoryItemIndex)
 {
 	inventoryItemIndex = inventoryItemIndex % 2; // to make from 0 to 1
 	if(Inventory.Num() > inventoryItemIndex)
@@ -212,8 +212,8 @@ void UCombatComponent::LocalFire()
 	
     FPSAnimInstance->Montage_Play(FPS_FireAnimMontage);
 
-	OnRoundFired.Broadcast(CurrentWeapon->GetCurrentAmmo());
 	ServerFire(OutHit);
+	OnRoundFired.Broadcast(CurrentWeapon->GetCurrentAmmo());
 	
 	GetWorld()->GetTimerManager().SetTimer(InTimerHandle, this, &UCombatComponent::LocalFire_Finished, CurrentWeapon->GetFireRate());
 }
@@ -234,6 +234,7 @@ void UCombatComponent::InitializeWeaponWidgets() const
 	{
 		OnReticleChanged.Broadcast(CurrentWeapon->GetReticleDynamicMaterialInstance(), CurrentWeapon->GetReticleParams());
 		OnAmmoCounterChanged.Broadcast(CurrentWeapon->GetAmmoCounterDynamicMaterialInstance(), CurrentWeapon->GetCurrentAmmo(), CurrentWeapon->GetMagCapacity());
+		OnWeaponWidgetChanged.Broadcast(CurrentWeapon->GetWeaponIcon(), CurrentWeapon->GetCurrentAmmo(), CurrentWeapon->CarriedAmmo);
 	}
 }
 

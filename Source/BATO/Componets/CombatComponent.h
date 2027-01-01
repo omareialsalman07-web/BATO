@@ -17,11 +17,14 @@
 class UMaterialInstanceDynamic;
 class UWeaponData;
 class AWeapon;
+class UTexture;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FReticleChanged, UMaterialInstanceDynamic*, ReticleDynMatInst, const FReticleParams&, ReticleParams);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FAmmoCounterChanged, UMaterialInstanceDynamic*, AmmoCounterDynMatInst, int32, CurrentAmmo, int32, MaxAmmo);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FRoundFired, int32, RoundsCurrent);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FAimingStatusChanged, bool, bAiming);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_TwoParams(FAmmoChanged, int32, AmmoInWeapon, int32, CarriedAmmo);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_ThreeParams(FWeaponWidgetChanged, UTexture*, WeaponIcon, int32, AmmoInWeapon, int32, CarriedAmmo);
 
 UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent) )
 class BATO_API UCombatComponent : public UActorComponent
@@ -64,6 +67,12 @@ public:
 	
 	UPROPERTY(BlueprintAssignable)
 	FAimingStatusChanged OnAimingStatusChanged; 
+
+	UPROPERTY(BlueprintAssignable)
+	FAmmoChanged OnAmmoChanged; 
+
+	UPROPERTY(BlueprintAssignable)
+	FWeaponWidgetChanged OnWeaponWidgetChanged;
 	
 protected:
 	virtual void BeginPlay() override;
@@ -91,7 +100,7 @@ private:
 	UPROPERTY(Replicated)
 	TArray<AWeapon*> Inventory;
 
-	void SelectItem(int inventoryItemIndex);
+	void EquipItem(int inventoryItemIndex);
 
 	void LocalAim(bool bPressed);
 

@@ -2,6 +2,7 @@
 #include "Weapon.h"
 
 #include "Animation/AnimInstance.h"
+#include "BATO/Componets/CombatComponent.h"
 #include "CollisionQueryParams.h"
 #include "Components/SkeletalMeshComponent.h"
 #include "BATO/Interfaces/PlayerInterface.h"
@@ -71,6 +72,7 @@ void AWeapon::GetLifetimeReplicatedProps(TArray<FLifetimeProperty> &OutLifetimeP
 	Super::GetLifetimeReplicatedProps(OutLifetimeProps);
 
 	DOREPLIFETIME(AWeapon, CurrentAmmo);
+	DOREPLIFETIME(AWeapon, CarriedAmmo);
 }
 
 void AWeapon::OnRep_Owner()
@@ -86,6 +88,16 @@ void AWeapon::OnRep_Owner()
 		SetHidden(true);
 	}
 	AttachToOwningPawn();
+}
+
+void AWeapon::OnRep_CarriedAmmo()
+{
+	if(!IsValid(GetOwner()) || !GetOwner()->Implements<UPlayerInterface>()) return;
+	IPlayerInterface* Player = Cast<IPlayerInterface>(GetOwner());
+	if(!Player) return;
+
+	UCombatComponent* CombatComponent = Player->GetCombatComponent();
+	CombatComponent->OnAmmoChanged.Broadcast(CurrentAmmo, CarriedAmmo);
 }
 
 void AWeapon::SetMeshVisibilities(APawn* OwningPawn) const

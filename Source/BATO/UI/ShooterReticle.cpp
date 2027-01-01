@@ -164,5 +164,5 @@ void UShooterReticle::OnAimingStatusChanged(bool bIsAiming)
 {
     bAiming = bIsAiming;
 
-    // TODO : I'd like to hide the reticle and ammo counter on aiming and relay on the weapon's reticle (the one on the weapon's mesh) but I'm not gonna do it now because I need to fix the aiming animation for my weapons; 
+    // TODO : I'd like to hide the reticle and ammo counter on aiming and relay on the weapon's reticle (the one on the weapon's mesh) but I'm not gonna do it now because I need to fix the aiming animation for my weapons;
 }

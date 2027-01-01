@@ -5,6 +5,7 @@
 #include "Chaos/ChaosEngineInterface.h"
 #include "CoreMinimal.h"
 #include "Engine/HitResult.h"
+#include "Engine/Texture.h"
 #include "GameFramework/Actor.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
@@ -62,6 +63,11 @@ public:
 	UMaterialInstanceDynamic* GetAmmoCounterDynamicMaterialInstance();
 	
 	FORCEINLINE const FReticleParams& GetReticleParams() const;
+
+	FORCEINLINE UTexture* GetWeaponIcon() const {return WeaponIcon; };
+
+	UPROPERTY(ReplicatedUsing = OnRep_CarriedAmmo, EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Ammo")
+	int32 CarriedAmmo;
 protected:
 	virtual void BeginPlay() override;
 	virtual void Tick(float DeltaTime) override;
@@ -108,6 +114,7 @@ protected:
 
 	UPROPERTY(Replicated, EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Ammo")
 	int32 CurrentAmmo;
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Bato|Weapon|Ammo")
 	int32 MagCapacity;
 private:
@@ -127,4 +134,10 @@ private:
 
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Bato|Weapon|UI", meta=(AllowPrivateAccess = "true"))
 	FReticleParams ReticleParams;
+
+	UPROPERTY(EditAnywhere, Category = "Bato|Weapon|UI", meta=(AllowPrivateAccess = "true"))
+	TObjectPtr<UTexture> WeaponIcon;
+
+	UFUNCTION()
+	void OnRep_CarriedAmmo();
 };
